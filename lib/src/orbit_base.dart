@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:shelf/shelf.dart';
@@ -22,8 +23,8 @@ class Orbit {
     return await sl
         .get<DatabaseService>()
         .initialize(databaseUrl, useSSL: useSSL)
-        .then((_) => print('Database connected'))
-        .catchError((e) => print('error: failed to connect to database\n$e'));
+        .then((_) => log('Database connected'))
+        .catchError((e) => log('error: failed to connect to database\n$e'));
   }
 
   static Future<Orbit> create({
@@ -37,7 +38,7 @@ class Orbit {
     final app = Orbit();
     controllers.forEach((c) {
       if ((c.prefix ?? '').isNotEmpty || c.prefix != '/') {
-        print('Mounting ${c.runtimeType} on ${c.prefix}');
+        log('Mounting ${c.runtimeType} on ${c.prefix}');
         if (!c.prefix!.endsWith('/')) c.prefix = '${c.prefix}/';
         app.router.mount(c.prefix!, c.handler);
       }

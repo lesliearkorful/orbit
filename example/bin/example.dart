@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:example/account/account.controller.dart';
@@ -6,7 +7,7 @@ import 'package:shelf/shelf.dart';
 
 void main() async {
   final remoteDB = Platform.environment['DATABASE_URL'];
-  final localDB = 'postgres://lesliearkorful:password@localhost:4040/postgres';
+  final localDB = 'postgres://leslie:password@localhost:4040/postgres';
 
   await Orbit.initialize(
     databaseUrl: remoteDB ?? localDB,
@@ -27,5 +28,5 @@ void main() async {
   });
 
   final server = await app.serve();
-  print('Serving at http://${server.address.host}:${server.port}');
+  log('Serving at http://${server.address.host}:${server.port}');
 }

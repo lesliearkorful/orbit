@@ -55,6 +55,6 @@ class Column {
 
 const Column primaryKey = Column(
   primaryKey: true,
-  databaseType: ColumnType.serial,
-  autoincrement: true,
+  databaseType: ColumnType.uuid,
+  indexed: true,
 );
