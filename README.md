@@ -1,6 +1,6 @@
 # Orbit
 
-A Dart Backend API Framework with Postgres.
+A Dart Backend API Framework with Postgres inspired by NestJS
 
 Live demo at https://orbit-dart-server.herokuapp.com/
 
