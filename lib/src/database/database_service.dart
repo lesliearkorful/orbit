@@ -5,12 +5,12 @@ import 'package:postgres/postgres.dart';
 import '../database/database_config.dart';
 
 class DatabaseService {
-  late PostgreSQLConnection connection;
+  late Connection connection;
 
-  Future<dynamic> initialize(String url, {bool useSSL = false}) {
-    connection = DatabaseConfig.fromUrl(url, useSSL: useSSL).connection;
+  Future<Connection?> initialize(String url, {bool useSSL = false}) async {
+    final endpoint = DatabaseConfig.fromUrl(url, useSSL: useSSL).endpoint;
     log('Connecting to Postgres database...');
-    return connection.open();
+    return connection = await Connection.open(endpoint);
   }
 
   void registerEntities(String query) async {

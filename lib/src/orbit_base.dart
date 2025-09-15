@@ -1,30 +1,39 @@
+import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
 
+import 'package:postgres/postgres.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:shelf_router/shelf_router.dart';
 
-import 'module/controller.dart';
 import 'database/database_service.dart';
+import 'module/controller.dart';
 import 'service/sl.dart';
 
 class Orbit {
   Router router = Router();
   int port = 8080;
   String address = 'localhost';
+  List<Controller> controllers = [];
 
-  static Future<void> initialize({
+  static Future<Connection?> initialize({
     String? databaseUrl,
     bool useSSL = false,
   }) async {
-    setupServiceLocator();
-    if (databaseUrl == null) return;
-    return await sl
-        .get<DatabaseService>()
-        .initialize(databaseUrl, useSSL: useSSL)
-        .then((_) => log('Database connected'))
-        .catchError((e) => log('error: failed to connect to database\n$e'));
+    try {
+      setupServiceLocator();
+      if (databaseUrl == null) return null;
+      final conn = await sl
+          .get<DatabaseService>()
+          .initialize(databaseUrl, useSSL: useSSL);
+      ;
+      log('Database connected');
+      return conn;
+    } catch (e) {
+      log('error: failed to connect to database\n$e');
+      return null;
+    }
   }
 
   static Future<Orbit> create({
@@ -36,7 +45,8 @@ class Orbit {
     sl.get<DatabaseService>().registerEntities(query);
 
     final app = Orbit();
-    controllers.forEach((c) {
+    app.controllers = controllers;
+    app.controllers.forEach((c) {
       if ((c.prefix ?? '').isNotEmpty || c.prefix != '/') {
         log('Mounting ${c.runtimeType} on ${c.prefix}');
         if (!c.prefix!.endsWith('/')) c.prefix = '${c.prefix}/';
@@ -47,13 +57,15 @@ class Orbit {
   }
 
   Middleware get _responseHandler {
-    return createMiddleware(responseHandler: (res) async {
-      final response = res.change(headers: {
-        'content-type': 'application/json',
-        'server': 'Orbit on Dart'
-      });
-      return response;
-    });
+    return createMiddleware(
+      responseHandler: (res) async {
+        final response = res.change(headers: {
+          'content-type': 'application/json',
+          'server': 'Orbit on Dart'
+        });
+        return response;
+      },
+    );
   }
 
   Future<HttpServer> serve({

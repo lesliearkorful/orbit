@@ -32,14 +32,14 @@ class DatabaseConfig {
     );
   }
 
-  PostgreSQLConnection get connection {
-    return PostgreSQLConnection(
-      host,
-      port,
-      databaseName,
+  Endpoint get endpoint {
+    return Endpoint(
+      host: host,
+      port: port,
+      database: databaseName,
       username: username,
       password: password,
-      useSSL: useSSL,
+      // useSSL: useSSL,
     );
   }
 

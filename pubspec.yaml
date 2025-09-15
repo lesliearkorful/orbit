@@ -15,7 +15,7 @@ dependencies:
   http_parser: ^4.0.0
   path: ^1.8.0
   pedantic: ^1.10.0
-  postgres: ^2.3.2
+  postgres: ^3.2.1
   recase: ^4.0.0
   shelf: ^1.2.0
   shelf_router: ^1.1.1

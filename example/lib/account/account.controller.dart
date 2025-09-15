@@ -33,7 +33,7 @@ class AccountController extends Controller<Account, AccountService> {
       }
     });
 
-    router.get('/all', (Request req) async {
+    router.get('/', (Request req) async {
       try {
         final res = await service.model.getAll();
         return Response.ok(dataResponse(res));

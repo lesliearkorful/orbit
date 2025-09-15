@@ -1,16 +1,18 @@
 import 'package:postgres/postgres.dart';
 
-import 'entity.dart';
 import '../database/database_service.dart';
 import '../database/managed/attributes.dart';
 import '../database/managed/query.dart';
 import '../helpers.dart';
 import '../service/sl.dart';
+import 'entity.dart';
 
 abstract class Model<E extends Entity> {
-  PostgreSQLConnection db = sl.get<DatabaseService>().connection;
+  late Connection db;
   final E entity;
-  Model(this.entity);
+  Model(this.entity) {
+    db = sl.get<DatabaseService>().connection;
+  }
 
   String get _table => entity.table;
 
@@ -27,9 +29,11 @@ abstract class Model<E extends Entity> {
   Future<E?> create(E entity) async {
     final map = entity.toJson(snakeCase: true);
     map.removeWhere((key, value) => value == null);
-    final res = await db.query(
-      'INSERT INTO $_table (${_queryKeys(map.keys)}) VALUES (${_queryValues(map.keys)}) RETURNING *',
-      substitutionValues: map,
+    final res = await db.execute(
+      Sql.named(
+        'INSERT INTO $_table (${_queryKeys(map.keys)}) VALUES (${_queryValues(map.keys)}) RETURNING *',
+      ),
+      parameters: map,
     );
     if (res.isEmpty) return null;
     entity.fromJson(res.first.toColumnMap().withCamelCaseKeys);
@@ -40,9 +44,11 @@ abstract class Model<E extends Entity> {
     Where? where,
     String rowOrder = RowOrder.desc,
   }) async {
-    final res = await db.query(
-      'SELECT * FROM $_table ${where?.sql ?? ''} ORDER BY $_primaryKey $rowOrder',
-      substitutionValues: where?.substitutionValues,
+    final res = await db.execute(
+      Sql.named(
+        'SELECT * FROM $_table ${where?.sql ?? ''} ORDER BY $_primaryKey $rowOrder',
+      ),
+      parameters: where?.substitutionValues,
     );
     return res.map((r) {
       final entity = instantiate<E>(E);
@@ -52,9 +58,9 @@ abstract class Model<E extends Entity> {
   }
 
   Future<E?> getOne(Where where) async {
-    final res = await db.query(
-      'SELECT * FROM $_table ${where.sql}',
-      substitutionValues: where.substitutionValues,
+    final res = await db.execute(
+      Sql.named('SELECT * FROM $_table ${where.sql}'),
+      parameters: where.substitutionValues,
     );
     if (res.isEmpty) return null;
     final entity = instantiate<E>(E);
@@ -82,9 +88,9 @@ abstract class Model<E extends Entity> {
     if (setString.endsWith(',')) {
       setString = setString.substring(0, setString.length - 1);
     }
-    final res = await db.query(
-      'UPDATE $_table SET $setString ${where.sql} RETURNING *',
-      substitutionValues: subsValues,
+    final res = await db.execute(
+      Sql.named('UPDATE $_table SET $setString ${where.sql} RETURNING *'),
+      parameters: subsValues,
     );
     final entity = instantiate<E>(E);
     entity.fromJson(res.first.toColumnMap().withCamelCaseKeys);
@@ -92,9 +98,9 @@ abstract class Model<E extends Entity> {
   }
 
   Future<bool> delete(Where where) async {
-    final res = await db.query(
-      'DELETE FROM $_table ${where.sql} RETURNING *',
-      substitutionValues: where.substitutionValues,
+    final res = await db.execute(
+      Sql.named('DELETE FROM $_table ${where.sql} RETURNING *'),
+      parameters: where.substitutionValues,
     );
     if (res.isEmpty) return false;
     return true;
